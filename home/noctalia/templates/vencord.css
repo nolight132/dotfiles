@@ -196,6 +196,36 @@ body,
     background: transparent !important;
 }
 
+/*
+ * A stream tile's badge joins a quality pill and a LIVE pill, both lettered in --white, which midnight darkens for text on accent buttons.
+ * The quality pill stays dark with light text, and the LIVE pill takes the accent like every other LIVE badge.
+ */
+[class*='streamQualityIndicator_'] [class*='pill_'],
+[class*='premiumStreamIcon'] {
+    color: var(--text-1) !important;
+}
+
+[class*='streamQualityIndicator_'] [class*='liveIndicator_'] [class*='pill_'] {
+    background-color: var(--accent-2) !important;
+    color: var(--text-0) !important;
+}
+
+/* The picture-in-picture stream titles its channel in --white and --text-overlay-light, which midnight darkens for text on accent buttons. */
+[class*='pictureInPicture'] [class*='headerTitle_'] {
+    --white: var(--text-1);
+    --text-overlay-light: var(--text-1);
+}
+
+[class*='pictureInPicture'] [class*='backButton_'] {
+    color: var(--text-3);
+}
+
+/* The call fades its top and bottom edges to black behind the controls. */
+[class^='gradientContainer_'],
+[class*=' gradientContainer_'] {
+    background: none !important;
+}
+
 /* The call's control overlay fades to black at the top and bottom edges, which darkens its header. */
 [class*='callContainer'] [class^='videoControls_'],
 [class*='callContainer'] [class*=' videoControls_'],

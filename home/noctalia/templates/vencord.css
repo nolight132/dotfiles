@@ -132,8 +132,15 @@ body,
     background: var(--bg-4) !important;
 }
 
-/* Dialogs, the settings modal among them, take back the opaque base colours that the sheet clears. */
+/*
+ * Dialogs, the settings modal among them, take back the opaque base colours that the sheet clears.
+ * Their content sits in its own theme wrapper, which would otherwise pick up the cleared colours again.
+ */
+[class*='layerContainer_'] .theme-dark:not(.custom-user-profile-theme),
+[class*='layerContainer_'] .theme-light:not(.custom-user-profile-theme),
 [role='dialog'],
+[role='dialog'] .theme-dark:not(.custom-user-profile-theme),
+[role='dialog'] .theme-light:not(.custom-user-profile-theme),
 [class^='modal_'],
 [class*=' modal_'] {
     --background-base-low: var(--bg-4);

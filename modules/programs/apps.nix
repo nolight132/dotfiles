@@ -19,6 +19,13 @@ let
         --run '${lib.getExe pkgs.yabridgectl} sync --prune >/dev/null 2>&1 || true'
     '';
   };
+
+  neural-amp-modeler-lv2 = pkgs.neural-amp-modeler-lv2.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      find . -name CMakeLists.txt -exec sed -i -E \
+        '/source_group\(TREE/!s/source_group\(([^ ]+) \$\{CMAKE_CURRENT_SOURCE_DIR\} FILES/source_group(\1 FILES/' {} +
+    '';
+  });
 in
 {
   environment.systemPackages = (

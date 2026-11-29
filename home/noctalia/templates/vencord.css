@@ -256,6 +256,12 @@ body,
     z-index: -1;
 }
 
+/* The account panel floats over the bottom of the channel list, so it stays opaque and the list scrolls out of sight beneath it. */
+[class^='panels_'],
+[class*=' panels_'] {
+    background: var(--floating) !important;
+}
+
 /* niri tiles the window, so the minimise, maximise and close buttons have no use. */
 [class^='winButtons_'],
 [class*=' winButtons_'] {

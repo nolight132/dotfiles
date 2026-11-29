@@ -154,6 +154,35 @@ body,
     color: var(--text-1) !important;
 }
 
+/*
+ * The message list runs 16px under the chat input, and Discord hides that strip by fading to the chat colour, which the sheet clears.
+ * The list fades out by its own opacity instead, so messages never show cut off through the translucent input.
+ */
+[class*='messagesWrapper_'] > [class*='scroller'] {
+    mask-image: linear-gradient(to top, transparent 16px, black 40px);
+}
+
+/*
+ * A date divider draws one line across the chat and covers its middle with the label's background, which the sheet clears.
+ * The line is drawn instead as two halves on either side of the label.
+ */
+[class*='divider_'][class*='hasContent_'] {
+    border-top-color: transparent !important;
+}
+
+[class*='divider_'][class*='hasContent_']::before,
+[class*='divider_'][class*='hasContent_']::after {
+    content: '';
+    flex: 1 1 0;
+    align-self: flex-start;
+    border-top: thin solid var(--border-subtle);
+}
+
+[class*='divider_'][class*='hasContent_'][class*='isUnread_']::before,
+[class*='divider_'][class*='hasContent_'][class*='isUnread_']::after {
+    border-top-color: var(--divider-color);
+}
+
 /* Unread channels keep full-strength text against the dimmed read ones, and their pill takes the accent. */
 [class*='modeUnread'] [class^='unread_'],
 [class*='modeUnread'] [class*=' unread_'] {

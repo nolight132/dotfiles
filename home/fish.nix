@@ -99,6 +99,19 @@
               source $f
           end
       end
+
+      set -g __hm_generation (path resolve ~/.local/state/home-manager/gcroots/current-home)
+
+      # Replaces an idle shell with a fresh one once a switch activates a new home-manager
+      # generation, so functions and aliases loaded from the old one stop shadowing the new.
+      # A shell with background jobs keeps running and reloads at the first prompt without them.
+      function __reload_after_switch --on-event fish_prompt
+          test (path resolve ~/.local/state/home-manager/gcroots/current-home) = "$__hm_generation"
+          and return
+
+          jobs -q
+          or exec fish
+      end
     '';
 
     shellInitLast = ''

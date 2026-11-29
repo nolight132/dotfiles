@@ -60,6 +60,7 @@
     --red-3: {{colors.error.dark.hex}};
     --red-4: color-mix(in oklab, {{colors.error.dark.hex}}, black 10%);
     --red-5: color-mix(in oklab, {{colors.error.dark.hex}}, black 18%);
+    --on-red: {{colors.on_error.dark.hex}};
 
     --green-1: var(--accent-1);
     --green-2: var(--accent-2);
@@ -110,6 +111,15 @@ body,
     --bg-surface-raised: var(--floating);
     --modal-background: var(--floating);
     --modal-footer-background: var(--floating);
+
+    /* Red buttons such as disconnect take the palette's text for red instead of midnight's text for the accent. */
+    --control-critical-primary-icon-active: var(--on-red);
+    --control-critical-primary-icon-default: var(--on-red);
+    --control-critical-primary-icon-hover: var(--on-red);
+    --control-critical-primary-text-active: var(--on-red);
+    --control-critical-primary-text-default: var(--on-red);
+    --control-critical-primary-text-hover: var(--on-red);
+    --notice-text-critical: var(--on-red);
 }
 
 #app-mount [class^='bg_'],

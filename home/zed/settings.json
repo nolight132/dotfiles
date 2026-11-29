@@ -36,6 +36,11 @@
     },
   },
   "agent": {
+    "commit_message_model": {
+      "provider": "zed.dev",
+      "model": "gpt-6-luna",
+      "enable_thinking": false
+    },
     "default_model": {
       "provider": "zed.dev",
       "model": "claude-sonnet-4-6",

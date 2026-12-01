@@ -5,19 +5,26 @@
   ...
 }:
 
-# Keeps the private nolight132/agents repo checked out in ~/Projects/agents and links the Claude Code,
-# Codex and OpenCode configuration to it on every switch. A clean checkout is fast-forwarded, and a
-# dirty or diverged one is left for the agents to commit and reconcile. Nothing here commits or
-# pushes. A failure only prints a warning, so a missing GitHub login never blocks a switch.
+# Keeps the private nolight132/agents repo checked out in ~/Projects/agents and in sync. A switch
+# clones it when it is missing, and every switch plus a timer every 15 minutes runs its
+# bin/agents-sync, which fast-forwards a clean checkout and relinks the Claude Code, Codex, OpenCode
+# and Antigravity configuration. Nothing here commits or pushes. A failure only prints a warning, so
+# a missing GitHub login never blocks a switch.
 let
   dir = "${config.home.homeDirectory}/Projects/agents";
   path = lib.makeBinPath [
     pkgs.coreutils
     pkgs.findutils
     pkgs.gnused
+    pkgs.util-linux
     pkgs.git
     pkgs.gh
   ];
+  sync = pkgs.writeShellScript "agents-sync" ''
+    export PATH=${path}:$PATH
+    [ -x ${dir}/bin/agents-sync ] || exit 0
+    exec ${dir}/bin/agents-sync
+  '';
 in
 {
   home.activation.agents = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -25,12 +32,35 @@ in
     if [ ! -d ${dir}/.git ]; then
       run git clone -q https://github.com/nolight132/agents.git ${dir} \
         || echo "agents: cannot clone nolight132/agents, run gh auth login and switch again" >&2
-    elif [ -z "$(git -C ${dir} status --porcelain)" ]; then
-      run git -C ${dir} pull --ff-only -q \
-        || echo "agents: ${dir} did not fast-forward and was left as it is" >&2
     fi
-    if [ -x ${dir}/bin/agents-link ]; then
-      run ${dir}/bin/agents-link || echo "agents: agents-link failed" >&2
+    if [ -x ${dir}/bin/agents-sync ]; then
+      run ${dir}/bin/agents-sync || echo "agents: agents-sync failed" >&2
     fi
   '';
+
+  systemd.user.services.agents-sync = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    Unit.Description = "Fast-forward and relink the agents checkout";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${sync}";
+    };
+  };
+
+  systemd.user.timers.agents-sync = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    Unit.Description = "Sync the agents checkout every 15 minutes";
+    Timer = {
+      OnBootSec = "2min";
+      OnUnitActiveSec = "15min";
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
+
+  launchd.agents.agents-sync = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    enable = true;
+    config = {
+      ProgramArguments = [ "${sync}" ];
+      StartInterval = 900;
+      RunAtLoad = true;
+    };
+  };
 }

@@ -50,6 +50,25 @@ in
       ProxyCommand tailscale nc %h %p
   '';
 
+  # T3 offers to open a project in an editor over ssh only while something listens on port 22, and
+  # then hands the desktop a zed://ssh link to node@t3 on the tailnet. The host key lives in the
+  # home volume so a redeploy does not change it.
+  services.openssh = {
+    enable = true;
+    hostKeys = [
+      {
+        type = "ed25519";
+        path = "/home/node/.local/state/sshd/ssh_host_ed25519_key";
+      }
+    ];
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+      AllowUsers = [ "node" ];
+    };
+  };
+
   # No console, and the logrotate check fails on Docker's bind mounts.
   systemd.services.console-getty.enable = false;
   services.logrotate.enable = false;
@@ -100,6 +119,10 @@ in
     extraGroups = [ "wheel" ];
     shell = pkgs.fish;
     linger = true;
+    # The desktop's key, accepted only from the tailnet.
+    openssh.authorizedKeys.keys = [
+      ''from="100.64.0.0/10,fd7a:115c:a1e0::/48" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHPKY8Kk+Qk7eiqeZ8wK3C0Hdly2ccNsQUiZEzmwrMlk olizkopavel@proton.me''
+    ];
   };
   security.sudo.wheelNeedsPassword = false;
 
@@ -108,6 +131,7 @@ in
     "d /home/node 0755 node node -"
     "d /home/node/projects 0755 node node -"
     "d /home/node/.local/state/tailscale 0700 root root -"
+    "d /home/node/.local/state/sshd 0700 root root -"
   ];
 
   programs.fish.enable = true;

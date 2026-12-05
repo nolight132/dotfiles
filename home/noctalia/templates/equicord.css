@@ -149,6 +149,16 @@ body,
     --home-background: var(--bg-4);
 }
 
+/* Filled red buttons of the older kind, like the one that removes a message's embeds, letter themselves in --white, which midnight sets to the text for the accent. */
+[class*='lookFilled_'][class*='colorRed_'] {
+    --white: var(--on-red);
+}
+
+/* The reply and thread suggestion bars above the chat input would cover its translucent background with an opaque one. */
+[class*='stackedBars_'] {
+    background: transparent !important;
+}
+
 /* Stream status cards title their message in --white, which midnight darkens for text on accent buttons. */
 [class*='header_']:has(+ [class*='description_'], + [class*='errorCodeMessage_']) {
     color: var(--text-1) !important;

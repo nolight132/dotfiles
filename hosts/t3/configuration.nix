@@ -13,6 +13,7 @@ in
     inputs.home-manager.nixosModules.home-manager
     ../../modules/core/locale.nix
     ./packages.nix
+    ./memory.nix
     ./t3code.nix
   ];
 

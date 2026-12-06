@@ -33,5 +33,6 @@ The T3 version follows `T3_CHANNEL` in Coolify.
 The container has 16 GB. When it fills up, every process in it stalls on page-ins and
 t3.nolight.dev times out, so `memory.nix` makes the kernel kill the process that overran instead.
 `~/.local/bin/rust-analyzer` starts every rust-analyzer in `lsp.slice` of node's user manager,
-capped at 6 GB together, and `t3.service` is capped at 10 GB. Neither may swap. Check them with
+capped at 6 GB together, and `t3.service` is capped at 10 GB. Neither may swap. `t3.service` has
+`OOMPolicy=continue`, so a kill inside it ends only that process and `t3 serve` keeps running. Check them with
 `systemctl --user status lsp.slice` and `systemctl status t3.service`.

@@ -5,13 +5,11 @@
 }:
 
 # NixOS in the Coolify container behind t3.nolight.dev. See README.md.
-let
-  system = pkgs.stdenv.hostPlatform.system;
-in
 {
   imports = [
     inputs.home-manager.nixosModules.home-manager
-    ../../modules/core/locale.nix
+    ../../common/nix.nix
+    ../../common/locale.nix
     ./packages.nix
     ./memory.nix
     ./t3code.nix
@@ -79,19 +77,10 @@ in
 
   nix = {
     settings = {
-      experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
       trusted-users = [
         "root"
         "node"
       ];
-      extra-substituters = [ "https://sonora.cachix.org" ];
-      extra-trusted-public-keys = [
-        "sonora.cachix.org-1:qbPeDsvZPbwUWHpQS5Oe0bjz5oHAVscHem+MCzwrc9Q="
-      ];
-      warn-dirty = false;
       max-jobs = 4;
       cores = 4;
     };
@@ -106,8 +95,6 @@ in
     };
     optimise.automatic = true;
   };
-
-  nixpkgs.config.allowUnfree = true;
 
   # Matches the owner of the existing home volume.
   users.groups.node.gid = 1000;
@@ -151,8 +138,6 @@ in
     RBUILD_HOST = "buildbox";
   };
   environment.localBinInPath = true;
-
-  environment.systemPackages = [ inputs.nls.packages.${system}.default ];
 
   fonts = {
     fontconfig.enable = true;

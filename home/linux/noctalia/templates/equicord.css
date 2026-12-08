@@ -1,0 +1,289 @@
+/**
+ * @name Rosépuccin Noctalia
+ * @description Stock Discord layout as one translucent sheet in the active Noctalia palette, matching T3 Code and Ghostty.
+ * @author nolight
+ * @version 2.0.0
+*/
+
+/* Only midnight's colour mapping, which routes every Discord colour variable through the palette below. Its layout is left out. */
+@import url('https://refact0r.github.io/midnight-discord/src/colors.css');
+
+:root {
+    container-name: root;
+    --colors: on;
+
+    --sheet: {{colors.surface.dark.rgba | set_alpha: 0.88}};
+    --floating: {{colors.surface_container.dark.hex}};
+    --white: {{colors.on_surface.dark.hex}};
+
+    --text-0: {{colors.on_primary.dark.hex}};
+    --text-1: {{colors.on_surface.dark.hex}};
+    --text-2: {{colors.on_surface.dark.hex}};
+    --text-3: {{colors.on_surface_variant.dark.hex}};
+    --text-4: color-mix(in oklab, {{colors.on_surface_variant.dark.hex}}, {{colors.outline.dark.hex}} 50%);
+    --text-5: {{colors.outline.dark.hex}};
+
+    --bg-1: {{colors.surface_container_highest.dark.hex}};
+    --bg-2: {{colors.surface_container_high.dark.hex}};
+    --bg-3: color-mix(in srgb, {{colors.surface_container_high.dark.hex}} 45%, transparent);
+    --bg-4: {{colors.surface.dark.hex}};
+    --hover: color-mix(in srgb, {{colors.on_surface.dark.hex}} 5%, transparent);
+    --active: color-mix(in srgb, {{colors.on_surface.dark.hex}} 8%, transparent);
+    --active-2: color-mix(in srgb, {{colors.on_surface.dark.hex}} 12%, transparent);
+    --message-hover: var(--hover);
+
+    --accent-1: color-mix(in oklab, {{colors.primary.dark.hex}}, white 25%);
+    --accent-2: {{colors.primary.dark.hex}};
+    --accent-3: {{colors.primary.dark.hex}};
+    --accent-4: color-mix(in oklab, {{colors.primary.dark.hex}}, black 10%);
+    --accent-5: color-mix(in oklab, {{colors.primary.dark.hex}}, black 18%);
+    --accent-new: var(--accent-2);
+    --mention: color-mix(in srgb, var(--accent-2) 8%, transparent);
+    --mention-hover: color-mix(in srgb, var(--accent-2) 12%, transparent);
+    --reply: var(--hover);
+    --reply-hover: var(--active);
+
+    --online: var(--accent-2);
+    --dnd: var(--red-2);
+    --idle: var(--text-4);
+    --streaming: var(--accent-2);
+    --offline: var(--text-5);
+
+    --border-light: color-mix(in srgb, {{colors.on_surface.dark.hex}} 4%, transparent);
+    --border: color-mix(in srgb, {{colors.on_surface.dark.hex}} 7%, transparent);
+    --border-hover: var(--border);
+    --button-border: var(--border-light);
+
+    /* Red is kept for destructive actions. Every other hue collapses onto the accent. */
+    --red-1: color-mix(in oklab, {{colors.error.dark.hex}}, white 20%);
+    --red-2: {{colors.error.dark.hex}};
+    --red-3: {{colors.error.dark.hex}};
+    --red-4: color-mix(in oklab, {{colors.error.dark.hex}}, black 10%);
+    --red-5: color-mix(in oklab, {{colors.error.dark.hex}}, black 18%);
+    --on-red: {{colors.on_error.dark.hex}};
+
+    --green-1: var(--accent-1);
+    --green-2: var(--accent-2);
+    --green-3: var(--accent-3);
+    --green-4: var(--accent-4);
+    --green-5: var(--accent-5);
+
+    --blue-1: var(--accent-1);
+    --blue-2: var(--accent-2);
+    --blue-3: var(--accent-3);
+    --blue-4: var(--accent-4);
+    --blue-5: var(--accent-5);
+
+    --yellow-1: var(--accent-1);
+    --yellow-2: var(--accent-2);
+    --yellow-3: var(--accent-3);
+    --yellow-4: var(--accent-4);
+    --yellow-5: var(--accent-5);
+
+    --purple-1: var(--accent-1);
+    --purple-2: var(--accent-2);
+    --purple-3: var(--accent-3);
+    --purple-4: var(--accent-4);
+    --purple-5: var(--accent-5);
+}
+
+/*
+ * Panels stay see-through so the window reads as one sheet. Anything that floats above it stays opaque.
+ * --bg-4 itself stays opaque because midnight also uses it as the text colour on light buttons.
+ */
+body,
+.theme-dark:not(.custom-user-profile-theme),
+.theme-light:not(.custom-user-profile-theme) {
+    --app-frame-background: transparent;
+    --app-frame-border: transparent;
+    --background-base-low: transparent;
+    --background-base-lower: transparent;
+    --background-base-lowest: transparent;
+    --home-background: transparent;
+    --chat-background-default: transparent;
+    --custom-channel-members-bg: transparent;
+    --channels-default: var(--text-5);
+    --channel-icon: var(--text-5);
+    --background-surface-high: var(--floating);
+    --background-surface-higher: var(--floating);
+    --background-surface-highest: var(--floating);
+    --bg-surface-overlay-tmp: var(--floating);
+    --bg-surface-raised: var(--floating);
+    --modal-background: var(--floating);
+    --modal-footer-background: var(--floating);
+
+    /* The accent is a pale tint close to the body text, so links take a more saturated shade of it. */
+    --text-link: oklch(from var(--accent-2) calc(l - 0.04) calc(c * 2) h);
+
+    /* Red buttons such as disconnect take the palette's text for red instead of midnight's text for the accent. */
+    --control-critical-primary-icon-active: var(--on-red);
+    --control-critical-primary-icon-default: var(--on-red);
+    --control-critical-primary-icon-hover: var(--on-red);
+    --control-critical-primary-text-active: var(--on-red);
+    --control-critical-primary-text-default: var(--on-red);
+    --control-critical-primary-text-hover: var(--on-red);
+    --notice-text-critical: var(--on-red);
+}
+
+#app-mount [class^='bg_'],
+#app-mount [class*=' bg_'] {
+    background: var(--sheet) !important;
+}
+
+/* Settings and other full-screen layers open above the app, which would otherwise show through them. */
+[class^='layers_'] > [class^='layer_'] ~ [class^='layer_'] {
+    background: var(--bg-4) !important;
+}
+
+/*
+ * Dialogs, the settings modal among them, take back the opaque base colours that the sheet clears.
+ * Their content sits in its own theme wrapper, which would otherwise pick up the cleared colours again.
+ */
+[class*='layerContainer_'] .theme-dark:not(.custom-user-profile-theme),
+[class*='layerContainer_'] .theme-light:not(.custom-user-profile-theme),
+[role='dialog'],
+[role='dialog'] .theme-dark:not(.custom-user-profile-theme),
+[role='dialog'] .theme-light:not(.custom-user-profile-theme),
+[class^='modal_'],
+[class*=' modal_'] {
+    --background-base-low: var(--bg-4);
+    --background-base-lower: var(--bg-4);
+    --background-base-lowest: var(--bg-4);
+    --home-background: var(--bg-4);
+}
+
+/* Filled red buttons of the older kind, like the one that removes a message's embeds, letter themselves in --white, which midnight sets to the text for the accent. */
+[class*='lookFilled_'][class*='colorRed_'] {
+    --white: var(--on-red);
+}
+
+/* The reply and thread suggestion bars above the chat input would cover its translucent background with an opaque one. */
+[class*='stackedBars_'] {
+    background: transparent !important;
+}
+
+/* Links in messages are underlined as well, so they read as links even where colour alone is not enough. */
+[class*='markup_'] a[href] {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 2px;
+}
+
+/* Stream status cards title their message in --white, which midnight darkens for text on accent buttons. */
+[class*='header_']:has(+ [class*='description_'], + [class*='errorCodeMessage_']) {
+    color: var(--text-1) !important;
+}
+
+/*
+ * The message list runs 16px under the chat input, and Discord hides that strip by fading to the chat colour, which the sheet clears.
+ * The list fades out by its own opacity instead, so messages never show cut off through the translucent input.
+ */
+[class*='messagesWrapper_'] > [class*='scroller'] {
+    mask-image: linear-gradient(to top, transparent 16px, black 40px);
+}
+
+/*
+ * A date divider draws one line across the chat and covers its middle with the label's background, which the sheet clears.
+ * The line is drawn instead as two halves on either side of the label.
+ */
+[class*='divider_'][class*='hasContent_'] {
+    border-top-color: transparent !important;
+}
+
+[class*='divider_'][class*='hasContent_']::before,
+[class*='divider_'][class*='hasContent_']::after {
+    content: '';
+    flex: 1 1 0;
+    align-self: flex-start;
+    border-top: thin solid var(--border-subtle);
+}
+
+[class*='divider_'][class*='hasContent_'][class*='isUnread_']::before,
+[class*='divider_'][class*='hasContent_'][class*='isUnread_']::after {
+    border-top-color: var(--divider-color);
+}
+
+/* Unread channels keep full-strength text against the dimmed read ones, and their pill takes the accent. */
+[class*='modeUnread'] [class^='unread_'],
+[class*='modeUnread'] [class*=' unread_'] {
+    background-color: var(--accent-2) !important;
+}
+
+/* Calls paint their container and its frame black, so both are cleared down to the sheet. */
+[class*='callContainer'],
+[class*='callContainer'] [class^='root_'],
+[class^='root_']:has([class*='callContainer']) {
+    background: transparent !important;
+}
+
+/*
+ * A stream tile's badge joins a quality pill and a LIVE pill, both lettered in --white, which midnight darkens for text on accent buttons.
+ * The quality pill stays dark with light text, and the LIVE pill takes the accent like every other LIVE badge.
+ */
+[class*='streamQualityIndicator_'] [class*='pill_'],
+[class*='premiumStreamIcon'] {
+    color: var(--text-1) !important;
+}
+
+[class*='streamQualityIndicator_'] [class*='liveIndicator_'] [class*='pill_'] {
+    background-color: var(--accent-2) !important;
+    color: var(--text-0) !important;
+}
+
+/* The picture-in-picture stream titles its channel in --white and --text-overlay-light, which midnight darkens for text on accent buttons. */
+[class*='pictureInPicture'] [class*='headerTitle_'] {
+    --white: var(--text-1);
+    --text-overlay-light: var(--text-1);
+}
+
+[class*='pictureInPicture'] [class*='backButton_'] {
+    color: var(--text-3);
+}
+
+/* The call fades its top and bottom edges to black behind the controls. */
+[class^='gradientContainer_'],
+[class*=' gradientContainer_'] {
+    background: none !important;
+}
+
+/* The call's control overlay fades to black at the top and bottom edges, which darkens its header. */
+[class*='callContainer'] [class^='videoControls_'],
+[class*='callContainer'] [class*=' videoControls_'],
+[class^='videoTop_'],
+[class*=' videoTop_'] {
+    background: none !important;
+}
+
+/* Participant tiles drop the colour taken from each person's banner and become plain cards a step darker than the sheet. */
+[class*='callContainer'] [style*='background-color'],
+[class*='callContainer'] [class^='tile_'],
+[class*='callContainer'] [class*=' tile_'] {
+    background-color: color-mix(in srgb, {{colors.surface_container_lowest.dark.hex}} 85%, transparent) !important;
+}
+
+/* The server and channel lists form one darker sidebar like T3's, reaching up under the title bar. */
+[class^='base_'] > [class^='content_'] > [class^='sidebar_'] {
+    overflow: visible;
+}
+
+[class^='base_'] > [class^='content_'] > [class^='sidebar_']::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--custom-app-top-bar-height)) 0 0 0;
+    background: color-mix(in srgb, {{colors.surface_container_lowest.dark.hex}} 50%, transparent);
+    border-inline-end: 1px solid {{colors.surface_container_low.dark.hex}};
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* The account panel floats over the bottom of the channel list, so it stays opaque and the list scrolls out of sight beneath it. */
+[class^='panels_'],
+[class*=' panels_'] {
+    background: var(--floating) !important;
+}
+
+/* niri tiles the window, so the minimise, maximise and close buttons have no use. */
+[class^='winButtons_'],
+[class*=' winButtons_'] {
+    display: none !important;
+}

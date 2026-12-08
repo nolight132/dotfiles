@@ -15,22 +15,15 @@ in
     gui
     desk
 
-    git
     git-lfs
-    gh
-    tea
     openssh
     rsync
     curl
-    wget
     jq
     yq-go
     ripgrep
     fd
-    bat
-    btop
     htop
-    fzf
     tree
     file
     which
@@ -38,19 +31,14 @@ in
     lsof
     strace
     sqlite
-    zip
-    unzip
     p7zip
     xz
     zstd
-    vim
     just
     gnumake
     gcc
-    cmake
     pkg-config
     mold
-    sccache
     rustup
 
     nodejs_24

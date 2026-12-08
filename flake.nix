@@ -51,11 +51,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    photocraft = {
-      url = "github:nolight132/photocraft-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     mf-cli = {
       url = "github:nolight132/mf-cli";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -66,7 +61,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Only its vencord package is used. A bot bumps it to Vencord's main branch every hour.
+    # Only its equicord package is used. A bot bumps it to Equicord's main branch every hour.
     nixcord = {
       url = "github:4evy/nixcord";
       inputs.nixpkgs.follows = "nixpkgs";

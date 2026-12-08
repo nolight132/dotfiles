@@ -1,15 +1,55 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 
 {
   imports = [
+    inputs.home-manager.nixosModules.home-manager
     ./hardware-configuration.nix
-    ../../modules
+    ../../common/nix.nix
+    ../../common/locale.nix
+    ./boot.nix
+    ./steam.nix
+    ./t3code.nix
+    ./tailscale.nix
+    ./desktop
+    ./hardware
+    ./services
   ];
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  networking.hostName = "nixos";
-  system.stateVersion = "26.05";
+  networking = {
+    hostName = "nixos";
+    networkmanager.enable = true;
+  };
+
+  programs = {
+    fish.enable = true;
+    nix-ld.enable = true;
+    nh = {
+      enable = true;
+      flake = "/home/nolight/Dotfiles";
+    };
+  };
+
+  users.users."nolight" = {
+    isNormalUser = true;
+    description = "nolight";
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+      "docker"
+    ];
+
+    shell = pkgs.fish;
+  };
+
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    backupFileExtension = "hm-bak";
+    extraSpecialArgs = { inherit inputs; };
+    users."nolight" = import ./home.nix;
+  };
 
   zramSwap = {
     enable = true;
@@ -38,4 +78,6 @@
   fileSystems."/".options = [
     "compress=zstd"
   ];
+
+  system.stateVersion = "26.05";
 }

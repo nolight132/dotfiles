@@ -136,6 +136,8 @@
     NPM_CONFIG_PREFIX = "$HOME/.local";
     # Otherwise rbuild takes the vps alias to a port closed to containers.
     RBUILD_HOST = "buildbox";
+    # Plain builds seed new worktrees from CI's main build, nix ones from the last checkout.
+    RBUILD_MODE = "plain";
   };
   environment.localBinInPath = true;
 

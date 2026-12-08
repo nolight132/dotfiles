@@ -55,6 +55,7 @@ in
       NPM_CONFIG_PREFIX = "${home}/.local";
       NIX_PATH = "nixpkgs=flake:nixpkgs";
       RBUILD_HOST = "buildbox";
+      RBUILD_MODE = "plain";
     };
 
     serviceConfig = {

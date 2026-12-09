@@ -114,9 +114,9 @@
     --icon-feedback-positive: {{colors.primary.dark.hex}};
     --text-feedback-positive: {{colors.primary.dark.hex}};
     --status-online: {{colors.primary.dark.hex}};
-    --status-positive: {{colors.primary.dark.hex}};
-    --status-positive-background: {{colors.primary.dark.hex}};
-    --status-positive-text: {{colors.on_primary.dark.hex}};
+    --status-positive: {{colors.primary_container.dark.hex}};
+    --status-positive-background: {{colors.primary_container.dark.hex}};
+    --status-positive-text: {{colors.on_primary_container.dark.hex}};
     --status-speaking: {{colors.primary.dark.hex}};
     --status-warning: {{colors.on_surface_variant.dark.hex}};
     --icon-status-online: {{colors.primary.dark.hex}};

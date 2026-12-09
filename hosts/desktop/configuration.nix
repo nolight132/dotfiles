@@ -7,11 +7,9 @@
     ../../common/nix.nix
     ../../common/locale.nix
     ./boot.nix
-    ./steam.nix
-    ./t3code.nix
-    ./tailscale.nix
     ./desktop
     ./hardware
+    ./programs
     ./services
   ];
 

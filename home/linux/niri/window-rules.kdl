@@ -28,6 +28,13 @@ layer-rule {
 	}
 }
 
+// noctalia's blurred wallpaper fills the overview instead of the flat backdrop colour
+layer-rule {
+	match namespace=r#"^noctalia-backdrop"#
+
+	place-within-backdrop true
+}
+
 layer-rule {
 	match namespace=r#"^vicinae$"#
 

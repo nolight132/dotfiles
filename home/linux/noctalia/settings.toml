@@ -7,6 +7,9 @@ ui_scale = 0.95000000670552254
 sound_theme = "Yaru"
 sound_volume = 0.59999998658895493
 
+[backdrop]
+enabled = true
+
 [bar.default]
 capsule_thickness = 0.50999999232590199
 end = [ "tray", "cpu", "sysmon", "notifications", "volume", "control-center" ]

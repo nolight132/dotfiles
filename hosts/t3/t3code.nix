@@ -1,6 +1,6 @@
 { lib, pkgs, ... }:
 
-# T3, Claude Code and Codex live in ~/.local and update themselves.
+# T3 and Claude Code live in ~/.local and update themselves.
 let
   home = "/home/node";
 
@@ -26,7 +26,6 @@ let
       exit 1
     fi
     command -v claude >/dev/null || npm install -g @anthropic-ai/claude-code || true
-    command -v codex >/dev/null || npm install -g @openai/codex || true
   '';
 in
 {

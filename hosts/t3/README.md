@@ -5,7 +5,7 @@ NixOS booted by systemd in a privileged Docker container. Coolify builds it from
 `git.nolight.dev/nolight/dotfiles` with the `Dockerfile` here.
 
 Only `/home/node` is a volume (`anprczqbuenbjsssllk0zzps-t3code-home`). It holds T3's state, the
-projects, the ssh keys, the gh login and the npm installs of T3, Claude Code and Codex. The store
+projects, the ssh keys, the gh login and the npm installs of T3 and Claude Code. The store
 comes from the image, so `nix profile` installs and devShell caches are gone after a redeploy, and
 lasting tools belong in `packages.nix`.
 

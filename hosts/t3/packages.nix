@@ -60,7 +60,7 @@ in
     imagemagick
   ];
 
-  # Prebuilt binaries: T3 and its Chrome, Claude Code, Codex, rustup toolchains.
+  # Prebuilt binaries: T3 and its Chrome, Claude Code, rustup toolchains.
   programs.nix-ld = {
     enable = true;
     libraries = with pkgs; [

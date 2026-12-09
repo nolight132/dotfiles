@@ -7,8 +7,8 @@
 
 # Keeps the private nolight132/agents repo checked out in ~/Projects/agents and in sync. A switch
 # clones it when it is missing, and every switch plus a timer every 15 minutes runs its
-# bin/agents-sync, which fast-forwards a clean checkout and relinks the Claude Code, Codex, OpenCode
-# and Antigravity configuration. Nothing here commits or pushes. A failure only prints a warning, so
+# bin/agents-sync, which fast-forwards a clean checkout and relinks the Claude Code, OpenCode and
+# Antigravity configuration. Nothing here commits or pushes. A failure only prints a warning, so
 # a missing GitHub login never blocks a switch.
 let
   dir = "${config.home.homeDirectory}/Projects/agents";

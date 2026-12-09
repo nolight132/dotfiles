@@ -58,6 +58,11 @@ let
           output_path = "${configHome}/Equicord/themes/rosepuccin.css";
         };
 
+        sunbird = {
+          input_path = "${templates}/sunbird.theme.css";
+          output_path = "${config.xdg.dataHome}/discord-phoenix/sunbird/themes/rosepuccin.theme.css";
+        };
+
         gtk3 = {
           input_path = "${templates}/gtk-3.0/gtk.css";
           output_path = "${configHome}/gtk-3.0/gtk.css";

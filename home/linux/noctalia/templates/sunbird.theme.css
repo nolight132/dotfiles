@@ -1,0 +1,151 @@
+/**
+ * @name Rosépuccin Noctalia
+ * @description Translucent palette synced with Noctalia, matching Ghostty, Zed, T3 Code and Equicord.
+ * @author nolight
+ * @version 1.5.0
+ */
+
+:root {
+    /* Phoenix paints background-base-lowest across 5 stacked layers in the main and sidebar panes,
+       so 0.345 per layer composites to 0.88 (224/255) to match Ghostty, Zed, and T3 Code. */
+    --bg-tertiary: {{colors.background.dark.rgba | set_alpha: 0.345}};
+    --bg-secondary: transparent;
+    --bg-primary: transparent;
+    --bg-elevated: {{colors.surface_container.dark.hex}};
+
+    --app-frame-background: transparent;
+    --background-base-lowest: {{colors.background.dark.rgba | set_alpha: 0.345}};
+    /* Settings navigation and content panes read background-base-lower and background-base-low,
+       while the main chat and channel list read background-base-lowest. */
+    --background-base-lower: {{colors.surface_container_lowest.dark.hex}};
+    --background-base-low: {{colors.surface.dark.hex}};
+    --chat-background: transparent;
+    --chat-background-default: transparent;
+    --channel-background-default: transparent;
+    --home-background: transparent;
+    --black: transparent;
+
+    /* Modal backdrops stay nearly opaque so the chat and voice call behind Settings never bleed through. */
+    --background-scrim-lightbox: {{colors.surface_container_lowest.dark.rgba | set_alpha: 0.94}};
+    --overlay-backdrop-lightbox: {{colors.surface_container_lowest.dark.rgba | set_alpha: 0.94}};
+
+    --background-secondary-alt: {{colors.surface_container.dark.hex}};
+    --background-surface-high: {{colors.surface_container.dark.hex}};
+    --background-surface-higher: {{colors.surface_container.dark.hex}};
+    --background-surface-highest: {{colors.surface_container_high.dark.hex}};
+    --bg-surface-raised: {{colors.surface_container.dark.hex}};
+    --modal-background: {{colors.surface_container.dark.hex}};
+    --modal-footer-background: {{colors.surface_container.dark.hex}};
+    --background-floating: {{colors.surface_container.dark.hex}};
+    --card-background-default: {{colors.surface_container_low.dark.rgba | set_alpha: 0.72}};
+    --background-code: {{colors.surface_container_low.dark.rgba | set_alpha: 0.72}};
+    --voice-video-video-tile-background: {{colors.surface_container_lowest.dark.rgba | set_alpha: 0.85}};
+    --voice-video-video-tile-blur-fallback: {{colors.surface_container_lowest.dark.rgba | set_alpha: 0.85}};
+
+    --chat-input-background: {{colors.surface_container_high.dark.rgba | set_alpha: 0.55}};
+    --channeltextarea-background: {{colors.surface_container_high.dark.rgba | set_alpha: 0.55}};
+
+    --accent-color: {{colors.primary.dark.hex}};
+    --background-brand: {{colors.primary_container.dark.hex}};
+    --chat-banner-bg: {{colors.primary_container.dark.hex}};
+    --notice-background-info: {{colors.primary_container.dark.hex}};
+    --notice-background-positive: {{colors.primary_container.dark.hex}};
+    --notice-text-positive: {{colors.on_primary_container.dark.hex}};
+    --notice-text-critical: {{colors.on_error.dark.hex}};
+    --text-normal: {{colors.on_surface.dark.hex}};
+    --text-muted: {{colors.on_surface_variant.dark.hex}};
+    --channels-default: {{colors.outline.dark.hex}};
+    --channel-icon: {{colors.outline.dark.hex}};
+    --ui-border-color: {{colors.surface_container_low.dark.hex}};
+    --chat-border: {{colors.surface_container_low.dark.hex}};
+
+    /* Primary controls, switches, radios, sliders, and badges use the accent with dark foreground text. */
+    --control-primary-text-default: {{colors.on_primary.dark.hex}};
+    --control-primary-text-hover: {{colors.on_primary.dark.hex}};
+    --control-primary-text-active: {{colors.on_primary.dark.hex}};
+    --control-primary-icon-default: {{colors.on_primary.dark.hex}};
+    --control-primary-icon-hover: {{colors.on_primary.dark.hex}};
+    --control-primary-icon-active: {{colors.on_primary.dark.hex}};
+    --button-filled-brand-text: {{colors.on_primary.dark.hex}};
+    --badge-primary-background: {{colors.primary.dark.hex}};
+    --badge-primary-text: {{colors.on_primary.dark.hex}};
+    --badge-notification-background: {{colors.primary.dark.hex}};
+    --badge-notification-text: {{colors.on_primary.dark.hex}};
+    --checkbox-background-selected-default: {{colors.primary.dark.hex}};
+    --checkbox-background-selected-hover: {{colors.primary.dark.hex}};
+    --checkbox-border-selected-default: {{colors.primary.dark.hex}};
+    --checkbox-border-selected-hover: {{colors.primary.dark.hex}};
+    --checkbox-icon-active: {{colors.on_primary.dark.hex}};
+    --chat-input-send-button-active-background: {{colors.primary.dark.hex}};
+    --chat-input-send-button-icon-active-tint: {{colors.on_primary.dark.hex}};
+
+    --switch-background-selected-default: {{colors.primary.dark.hex}};
+    --switch-background-active: {{colors.primary.dark.hex}};
+    --switch-border-selected-default: {{colors.primary.dark.hex}};
+    --switch-border-selected-hover: {{colors.primary.dark.hex}};
+    --switch-thumb-background-selected-default: {{colors.on_primary.dark.hex}};
+    --switch-thumb-icon-active: {{colors.primary.dark.hex}};
+
+    --radio-background-selected-default: {{colors.primary.dark.hex}};
+    --radio-background-selected-hover: {{colors.primary.dark.hex}};
+    --radio-border-selected-default: {{colors.primary.dark.hex}};
+    --radio-border-selected-hover: {{colors.primary.dark.hex}};
+    --radio-thumb-background-active: {{colors.on_primary.dark.hex}};
+
+    --slider-indicator-background: {{colors.primary.dark.hex}};
+    --slider-track-background: {{colors.surface_container_high.dark.hex}};
+
+    /* Collapse positive/voice/online hues onto the accent, matching equicord.css. */
+    --control-connected-background-default: {{colors.primary.dark.rgba | set_alpha: 0.18}};
+    --control-connected-background-hover: {{colors.primary.dark.rgba | set_alpha: 0.28}};
+    --control-connected-background-active: {{colors.primary.dark.rgba | set_alpha: 0.34}};
+    --control-connected-border-hover: {{colors.primary.dark.rgba | set_alpha: 0.35}};
+    --control-connected-border-active: {{colors.primary.dark.rgba | set_alpha: 0.45}};
+    --control-connected-icon-default: {{colors.primary.dark.hex}};
+    --control-connected-icon-hover: {{colors.primary.dark.hex}};
+    --control-connected-icon-active: {{colors.primary.dark.hex}};
+    --control-connected-text-default: {{colors.primary.dark.hex}};
+    --control-connected-text-hover: {{colors.primary.dark.hex}};
+    --control-connected-text-active: {{colors.primary.dark.hex}};
+
+    --background-feedback-positive: {{colors.primary.dark.rgba | set_alpha: 0.16}};
+    --background-feedback-mod-positive: {{colors.primary.dark.rgba | set_alpha: 0.16}};
+    --border-feedback-positive: {{colors.primary.dark.hex}};
+    --icon-feedback-positive: {{colors.primary.dark.hex}};
+    --text-feedback-positive: {{colors.primary.dark.hex}};
+    --status-online: {{colors.primary.dark.hex}};
+    --status-positive: {{colors.primary.dark.hex}};
+    --status-positive-background: {{colors.primary.dark.hex}};
+    --status-positive-text: {{colors.on_primary.dark.hex}};
+    --status-speaking: {{colors.primary.dark.hex}};
+    --status-warning: {{colors.on_surface_variant.dark.hex}};
+    --icon-status-online: {{colors.primary.dark.hex}};
+    --text-status-online: {{colors.primary.dark.hex}};
+    --icon-voice-connected: {{colors.primary.dark.hex}};
+    --icon-voice-speaking: {{colors.primary.dark.hex}};
+    --text-voice-connected: {{colors.primary.dark.hex}};
+    --text-voice-speaking: {{colors.primary.dark.hex}};
+    --icon-status-offline: {{colors.outline.dark.hex}};
+    --text-status-offline: {{colors.outline.dark.hex}};
+
+    /* Red stays reserved for destructive actions and DND. */
+    --status-danger: {{colors.error.dark.hex}};
+    --icon-status-dnd: {{colors.error.dark.hex}};
+    --text-status-dnd: {{colors.error.dark.hex}};
+    --icon-voice-disconnected: {{colors.error.dark.hex}};
+    --text-voice-disconnected: {{colors.error.dark.hex}};
+    --icon-feedback-critical: {{colors.error.dark.hex}};
+    --text-feedback-critical: {{colors.error.dark.hex}};
+    --border-feedback-critical: {{colors.error.dark.hex}};
+    --control-critical-primary-background-default: {{colors.error.dark.hex}};
+    --control-critical-primary-background-hover: {{colors.error.dark.hex}};
+    --control-critical-primary-background-active: {{colors.error.dark.hex}};
+    --control-critical-primary-text-default: {{colors.on_error.dark.hex}};
+    --control-critical-primary-text-hover: {{colors.on_error.dark.hex}};
+    --control-critical-primary-text-active: {{colors.on_error.dark.hex}};
+    --control-critical-primary-icon-default: {{colors.on_error.dark.hex}};
+    --control-critical-primary-icon-hover: {{colors.on_error.dark.hex}};
+    --control-critical-primary-icon-active: {{colors.on_error.dark.hex}};
+    --badge-critical-background: {{colors.error.dark.hex}};
+    --badge-critical-text: {{colors.on_error.dark.hex}};
+}

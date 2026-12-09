@@ -69,8 +69,8 @@
     --button-filled-brand-text: {{colors.on_primary.dark.hex}};
     --badge-primary-background: {{colors.primary.dark.hex}};
     --badge-primary-text: {{colors.on_primary.dark.hex}};
-    --badge-notification-background: {{colors.primary.dark.hex}};
-    --badge-notification-text: {{colors.on_primary.dark.hex}};
+    --badge-notification-background: {{colors.primary_container.dark.hex}};
+    --badge-notification-text: {{colors.on_primary_container.dark.hex}};
     --checkbox-background-selected-default: {{colors.primary.dark.hex}};
     --checkbox-background-selected-hover: {{colors.primary.dark.hex}};
     --checkbox-border-selected-default: {{colors.primary.dark.hex}};

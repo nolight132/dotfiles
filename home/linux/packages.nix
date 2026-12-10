@@ -23,8 +23,10 @@ in
     ripgrep
     jq
     nixpkgs-review
+    bruno
+    godot
 
-    # User
+    # CLI
     chafa
     ddcutil
     obs-cmd
@@ -32,5 +34,47 @@ in
     inputs.wayzoomy.packages.${system}.default
     amdgpu_top
     nvtop
+
+    # System
+    nautilus
+    clapper
+    file-roller
+    libreoffice
+    ffmpegthumbnailer
+    tumbler
+    evince
+    sushi
+    video-trimmer
+    loupe
+    kdePackages.filelight
+
+    # Browsers
+    inputs.helium.packages.${system}.default
+
+    # Communication
+    telegram-desktop
+    element-desktop
+
+    # Music
+    spotify
+    inputs.sonora.packages.${system}.default
+
+    # Gaming
+    osu-lazer-bin
+    prismlauncher
+    openjdk25
+    vcmi
+    vinegar
+
+    # Art
+    krita
+    aseprite
+    blender
+
+    # Misc
+    obs-studio
+    qbittorrent
+    proton-vpn
+    mangohud
   ];
 }

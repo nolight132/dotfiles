@@ -48,6 +48,7 @@ in
     uv
     go
     gopls
+    opencode
 
     nixfmt
     nix-output-monitor

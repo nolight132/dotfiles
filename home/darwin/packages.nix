@@ -7,6 +7,7 @@
 
     # Development
     pnpm
+    opencode
     rustc
     rust-analyzer
     nodejs

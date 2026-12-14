@@ -107,6 +107,9 @@
         "...",
       ],
     },
+    "Meson": {
+      "language_servers": ["mesonlsp", "!muon"],
+    },
     "Nix": {
       "language_servers": ["nixd", "!nil"],
       "formatter": "language_server",

@@ -15,9 +15,9 @@
 
     --app-frame-background: transparent;
     --background-base-lowest: {{colors.background.dark.rgba | set_alpha: 0.345}};
-    /* Settings navigation and content panes read background-base-lower and background-base-low,
-       while the main chat and channel list read background-base-lowest. */
-    --background-base-lower: {{colors.surface_container_lowest.dark.hex}};
+    /* Discord 2.0.101321 lays one background-base-lower fill over the stacked lowest layers of the
+       chat, friends and DM panes, so it stays clear and the settings sidebar gets its fill below. */
+    --background-base-lower: transparent;
     --background-base-low: {{colors.surface.dark.hex}};
     --chat-background: transparent;
     --chat-background-default: transparent;
@@ -148,4 +148,14 @@
     --control-critical-primary-icon-active: {{colors.on_error.dark.hex}};
     --badge-critical-background: {{colors.error.dark.hex}};
     --badge-critical-text: {{colors.on_error.dark.hex}};
+}
+
+/* The settings sidebar reads background-base-lower, which the main panes need clear. */
+#*-settings-sidebar-landmark {
+    background: {{colors.surface_container_lowest.dark.hex}};
+}
+
+/* Niri draws no titlebar, so Discord's own window buttons have nothing to sit in. */
+#window-controls {
+    display: none;
 }

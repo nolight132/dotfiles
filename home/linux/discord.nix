@@ -6,8 +6,9 @@
   programs.nixcord = {
     enable = true;
 
-    discord = {
-      equicord.enable = true;
+    discord.electron = {
+      enable = true;
+      clientMod = "equicord";
       openASAR.enable = false;
       krisp.enable = true;
     };

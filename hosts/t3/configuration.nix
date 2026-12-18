@@ -11,7 +11,7 @@
     ../../common/nix.nix
     ../../common/locale.nix
     ./packages.nix
-    ./memory.nix
+    ./resources.nix
     ./t3code.nix
   ];
 

@@ -28,11 +28,30 @@ The T3 version follows `T3_CHANNEL` in Coolify.
 --privileged --tmpfs /run --tmpfs /run/lock --shm-size=2g --hostname vps --add-host=host.docker.internal:host-gateway
 ```
 
-## Memory
+## Resources
 
-The container has 16 GB. When it fills up, every process in it stalls on page-ins and
-t3.nolight.dev times out, so `memory.nix` makes the kernel kill the process that overran instead.
-`~/.local/bin/rust-analyzer` starts every rust-analyzer in `lsp.slice` of node's user manager,
-capped at 6 GB together, and `t3.service` is capped at 10 GB. Neither may swap. `t3.service` has
-`OOMPolicy=continue`, so a kill inside it ends only that process and `t3 serve` keeps running. Check them with
-`systemctl --user status lsp.slice` and `systemctl status t3.service`.
+The container has 16 GB, 4 CPUs and 8192 pids. `resources.nix` keeps `t3 serve` alive whatever its
+threads do. Until 2026-12-18 every thread ran inside `t3.service`, and when that filled up the
+kernel paged out the code of `t3 serve` along with everything else.
+
+T3 finds the agent CLIs (`claude`, `codex`, `opencode`) in `/etc/t3/agent-bin` first. These shims
+start each thread in its own scope in `agents.slice` of node's user manager, away from `t3.service`.
+A thread and every tool it runs count against its scope (9 GB) and the slice (12 GB, 6144 pids, low
+CPU and IO weight). Nothing there may swap, so the kernel kills the largest process at a cap instead
+of stalling, and systemd-oomd kills a thread that thrashes below it. rust-analyzer runs in
+`agents-lsp.slice` inside it (6 GB). `t3-agent-sweep` moves anything else that starts in
+`t3.service`, such as Antigravity and its tools, into `agent-strays.service` every 5 seconds.
+
+`t3.service` then holds only T3's own binaries. It keeps 1.5 GB that no pressure can reclaim, wins
+the CPU and IO, has an OOM score of -500 against +500 for agent processes, and is capped at 4 GB.
+`OOMPolicy=continue` keeps the service running after a kill inside it, and `Restart=always` brings
+`t3 serve` back if it died itself. `nix-daemon` is capped at 4 GB.
+
+When `agents.slice` has less than 3 GB or 512 pids free, or a quarter of its time stalls on memory,
+the `t3-admit` PreToolUse hook in `/etc/claude-code/managed-settings.json` holds back every Bash
+command of every Claude thread. The waiting threads go through one by one in arrival order, and
+after 30 minutes a command runs anyway.
+
+Check them with `systemctl --user status agents.slice`, `systemctl status t3.service` and `oomctl`.
+A new PATH for `t3.service` takes effect only when it restarts. Until then the sweeper catches the
+threads.

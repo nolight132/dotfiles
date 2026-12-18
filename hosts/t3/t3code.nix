@@ -4,7 +4,9 @@
 let
   home = "/home/node";
 
+  # The shims in /etc/t3/agent-bin come first so every thread runs in agents.slice (resources.nix).
   path = lib.concatStringsSep ":" [
+    "/etc/t3/agent-bin"
     "${home}/.local/bin"
     "${home}/.cargo/bin"
     "${home}/.bun/bin"
@@ -25,7 +27,7 @@ let
       echo "t3: no version installed and the registry is unreachable" >&2
       exit 1
     fi
-    command -v claude >/dev/null || npm install -g @anthropic-ai/claude-code || true
+    [ -x ${home}/.local/bin/claude ] || npm install -g @anthropic-ai/claude-code || true
   '';
 in
 {

@@ -26,4 +26,19 @@
       };
     };
   };
+
+  # Replaces the package's entry so Discord starts through novpn and its traffic skips Proton VPN.
+  xdg.desktopEntries.discord = {
+    name = "Discord";
+    genericName = "Instant Messenger";
+    comment = "All-in-one cross-platform voice and text chat for gamers";
+    icon = "discord";
+    exec = "novpn discord --url -- %u";
+    mimeType = [ "x-scheme-handler/discord" ];
+    categories = [
+      "Network"
+      "InstantMessaging"
+    ];
+    settings.StartupWMClass = "discord";
+  };
 }

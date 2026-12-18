@@ -46,7 +46,7 @@ layer-rule {
 
 // workspace routing
 window-rule {
-	match app-id=r#"^zen$"#
+	match app-id=r#"^helium$"#
 
 	open-on-workspace "browser"
 	open-maximized-to-edges true

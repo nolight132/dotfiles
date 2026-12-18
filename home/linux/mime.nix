@@ -1,7 +1,7 @@
 { lib, ... }:
 
 let
-  browser = "zen.desktop";
+  browser = "zelium-dev.desktop";
   fileManager = "org.gnome.Nautilus.desktop";
   imageViewer = "org.gnome.Loupe.desktop";
   mediaPlayer = "com.github.rafostar.Clapper.desktop";

@@ -25,6 +25,7 @@ in
     nixpkgs-review
     bruno
     godot
+    inputs.delta.packages.${system}.delta
 
     # CLI
     chafa

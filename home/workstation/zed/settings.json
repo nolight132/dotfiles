@@ -76,6 +76,9 @@
     },
   },
   "languages": {
+    "C": {
+      "show_edit_predictions": true
+    },
     "Java": {
       "format_on_save": "off",
     },

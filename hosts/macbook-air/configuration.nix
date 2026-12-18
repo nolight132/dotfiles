@@ -32,13 +32,6 @@
     options = "--delete-older-than 30d";
   };
 
-  environment.systemPackages = with pkgs; [
-    nix-output-monitor
-    nh
-  ];
-
-  environment.variables.NH_FLAKE = "/Users/nolight/Dotfiles";
-
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;

@@ -23,10 +23,6 @@
   programs = {
     fish.enable = true;
     nix-ld.enable = true;
-    nh = {
-      enable = true;
-      flake = "/home/nolight/Dotfiles";
-    };
   };
 
   users.users."nolight" = {

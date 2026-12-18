@@ -7,7 +7,7 @@
     shellAliases = {
       cat = "bat";
       ls = "nls";
-      nix-update = "nrs --update";
+      nix-update = "nix flake update --flake ~/Dotfiles && nrs";
     };
 
     functions = {

@@ -51,7 +51,6 @@ in
     opencode
 
     nixfmt
-    nix-output-monitor
     nix-tree
     cachix
     sops

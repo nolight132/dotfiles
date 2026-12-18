@@ -12,8 +12,13 @@
   programs.fish = {
     shellAliases.files = "open .";
 
+    # Builds the system under nom as the user, then sets the system profile and activates it.
     functions.nrs = ''
-      nh darwin switch ~/Dotfiles -H macbook-air $argv
+      set -l system (nom build --no-link --print-out-paths ~/Dotfiles#darwinConfigurations.macbook-air.system $argv)
+      or return
+
+      sudo nix-env --profile /nix/var/nix/profiles/system --set $system
+      and sudo $system/activate
     '';
 
     loginShellInit = lib.mkAfter ''

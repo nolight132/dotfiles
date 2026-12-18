@@ -10,6 +10,7 @@ in
     cmake
     fzf
     gh
+    nix-output-monitor
     sccache
     tea
     unzip

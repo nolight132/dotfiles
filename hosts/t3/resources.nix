@@ -2,7 +2,8 @@
 
 # Keeps t3 serve alive whatever its threads do. Every agent CLI runs in agents.slice of node's user
 # manager, away from t3.service, so a thread that fills its memory, pids or CPU stalls or dies alone.
-# See the Resources section of README.md.
+# The container has no memory cap. t3-guard and earlyoom on the host (vps/) keep it alive. See the
+# Resources section of README.md.
 let
   systemd = config.systemd.package;
   agentsSlice = "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/agents.slice";
@@ -33,9 +34,11 @@ let
     exec "$real" "$@"
   '';
 
-  # Starts rust-analyzer in agents-lsp.slice. It shadows the rustup proxy in ~/.cargo/bin.
+  # Waits in the heavy queue for 8 GB of free host memory, then starts rust-analyzer in
+  # agents-lsp.slice. It shadows the rustup proxy in ~/.cargo/bin.
   rustAnalyzer = pkgs.writeShellScript "rust-analyzer" ''
     real=/home/node/.cargo/bin/rust-analyzer
+    ${memWait}/bin/t3-mem-wait 8 600 heavy >/dev/null || true
     export XDG_RUNTIME_DIR=''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}
     if [ -S "$XDG_RUNTIME_DIR/bus" ]; then
       exec ${systemd}/bin/systemd-run --user --scope --quiet --collect \
@@ -79,55 +82,73 @@ let
     '';
   };
 
-  # A PreToolUse hook for Bash. While agents.slice is short of memory or pids it holds the command
-  # back, and the waiting threads go through one at a time in arrival order. It gives up after
-  # 30 minutes and lets the command run.
-  admit = pkgs.writeShellApplication {
-    name = "t3-admit";
+  # Blocks until the VPS has NEED gigabytes of memory free and is not stalling on it, agents.slice has
+  # 512 pids to spare, or TIMEOUT seconds pass. The container has no memory cap, so /proc/meminfo and
+  # /proc/pressure describe the whole VPS, sleebu's container included. Heavy jobs wait in one queue
+  # in arrival order. One that had to wait for memory keeps the queue closed for 20 more seconds so it
+  # can take its memory before the next one checks. Prints the seconds it waited, or nothing if the
+  # memory was there right away.
+  memWait = pkgs.writeShellApplication {
+    name = "t3-mem-wait";
     runtimeInputs = [
       pkgs.coreutils
       pkgs.gawk
       pkgs.util-linux
     ];
     text = ''
+      need=$((''${1:-4} << 20))
+      timeout=''${2:-1800}
+      queue=''${3:-light}
       slice=${agentsSlice}
-      min_free=$((3 << 30))
-      min_pids=512
-      max_psi=25
-      deadline=$((SECONDS + 1800))
-      cat >/dev/null
-      [ -r "$slice/memory.max" ] || exit 0
+      deadline=$((SECONDS + timeout))
+      start=$SECONDS
 
       healthy() {
-        local max cur inactive psi pmax pcur
-        max=$(<"$slice/memory.max")
-        cur=$(<"$slice/memory.current")
-        inactive=$(awk '$1 == "inactive_file" { print $2 }' "$slice/memory.stat")
-        psi=$(awk -F '[ =.]' '/^some/ { print $3 }' "$slice/memory.pressure")
+        local avail psi pmax pcur
+        avail=$(awk '$1 == "MemAvailable:" { print $2 }' /proc/meminfo)
+        psi=$(awk -F '[ =.]' '/^some/ { print $3 }' /proc/pressure/memory)
+        ((avail >= need && psi < 25)) || return 1
+        [ -r "$slice/pids.max" ] || return 0
         pmax=$(<"$slice/pids.max")
         pcur=$(<"$slice/pids.current")
-        if [ "$max" != max ] && ((max - (cur - inactive) < min_free)); then
-          return 1
-        fi
-        if [ "$pmax" != max ] && ((pmax - pcur < min_pids)); then
-          return 1
-        fi
-        ((psi < max_psi))
+        [ "$pmax" = max ] || ((pmax - pcur >= 512))
       }
 
-      exec 9>"''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/t3-admit.lock"
-      if flock -n 9; then
-        healthy && exit 0
-      else
-        flock -w 1800 9 || exit 0
+      if [ "$queue" = heavy ]; then
+        exec 9>"''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/t3-admit.lock"
+        flock -n 9 || flock -w "$timeout" 9 || exit 0
       fi
-      start=$SECONDS
+      healthy && exit 0
       until healthy || ((SECONDS >= deadline)); do
         sleep 5
       done
-      # Lets the admitted command take its memory before the next thread in line checks.
-      sleep 5
-      printf '{"systemMessage":"Waited %ds in the T3 queue for memory"}\n' $((SECONDS - start))
+      echo $((SECONDS - start + 1))
+      if [ "$queue" = heavy ]; then
+        sleep 20 >/dev/null 2>&1 &
+      fi
+    '';
+  };
+
+  # A PreToolUse hook for Bash. A build, install, test run, dev server, emulator or GUI run waits in
+  # the heavy queue for 10 GB of free memory on the VPS, any other command for 4 GB. Either gives up
+  # after 30 minutes and runs anyway.
+  admit = pkgs.writeShellApplication {
+    name = "t3-admit";
+    runtimeInputs = [ pkgs.jq ];
+    text = ''
+      cmd=$(jq -r '.tool_input.command // ""' 2>/dev/null) || cmd=
+      w='(^|[^[:alnum:]_./-])'
+      tools='cargo|rustc|rbuild|make|cmake|ninja|meson|zig|gradle|gradlew|mvn|nrs|nixos-rebuild|docker|java|gui|desk|vite|tsc|jest|vitest|playwright'
+      subs='go (build|test|run|vet)|nix (build|develop|flake check|shell)|(npm|pnpm|yarn|bun|npx|bunx) (install|i|ci|add|run|build|test|dev|start|exec|x)|next (build|dev|start)|firebase emulators|gcloud .*emulators'
+      heavy="$w($tools|$subs)([^[:alnum:]_-]|$)"
+      if [[ $cmd =~ $heavy ]]; then
+        waited=$(${memWait}/bin/t3-mem-wait 10 1800 heavy) || waited=
+      else
+        waited=$(${memWait}/bin/t3-mem-wait 4 1800 light) || waited=
+      fi
+      if [ -n "$waited" ]; then
+        printf '{"systemMessage":"Waited %ss in the T3 queue for memory"}\n' "$waited"
+      fi
     '';
   };
 in
@@ -153,13 +174,13 @@ in
     };
   };
 
-  # Together with t3.service this stays within the container's 16 GB and 8192 pids. Without swap
-  # the kernel kills the largest process at the cap instead of swapping into a stall, and oomd kills
-  # the thread that thrashes below it.
+  # The slice takes whatever memory the VPS has free and stays within the container's 8192 pids.
+  # Nothing in it may swap, so when the VPS runs out earlyoom on the host or the kernel kills its
+  # largest process (OOM score +500) instead of stalling, and oomd kills the thread that thrashes.
+  # t3-admit queues new work before it gets that far.
   systemd.user.slices.agents = {
     description = "Agent threads of T3";
     sliceConfig = {
-      MemoryMax = "12G";
       MemorySwapMax = 0;
       TasksMax = 6144;
       CPUWeight = 50;
@@ -206,6 +227,13 @@ in
       Restart = "always";
       RestartSec = 5;
     };
+  };
+
+  # A memory floor holds only if every parent cgroup has one as well. t3-guard on the host gives the
+  # container 2 GB, and this passes it on to t3.service.
+  systemd.slices.system = {
+    overrideStrategy = "asDropin";
+    sliceConfig.MemoryMin = "2G";
   };
 
   # t3 serve keeps its memory under any pressure from the agents and wins the CPU when they

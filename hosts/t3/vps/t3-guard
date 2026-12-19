@@ -1,0 +1,66 @@
+#!/bin/bash
+# Keeps the T3 containers listed in /etc/default/t3-guard alive on the VPS host. Every 10 seconds
+# it lifts their memory cap, gives each one memory that reclaim cannot take, and orders their
+# processes for the OOM killer and earlyoom: the container init never dies, T3's own binaries come
+# next to last, and agent processes go first. See hosts/t3/README.md in the Dotfiles.
+set -u
+
+APPS=""
+MIN=2G
+# shellcheck source=/dev/null
+. /etc/default/t3-guard
+
+min_bytes=$(numfmt --from=iec "$MIN")
+
+# Writes a value to a cgroup or proc file only when it differs, and ignores files that vanished.
+put() {
+  local cur
+  cur=$(cat "$1" 2>/dev/null) || return 0
+  [ "$cur" = "$2" ] || echo "$2" >"$1" 2>/dev/null || true
+}
+
+# Applies the guard to one running container of a Coolify app.
+guard() {
+  local id init scope systemd pid exe args adj
+  read -r id init < <(docker inspect -f '{{.Id}} {{.State.Pid}}' "$1" 2>/dev/null) || return 0
+  [ "${init:-0}" -gt 0 ] || return 0
+  scope=/sys/fs/cgroup/system.slice/docker-$id.scope
+  [ -d "$scope" ] || return 0
+
+  put "$scope/memory.max" max
+  put "$scope/memory.swap.max" max
+  put "$scope/memory.min" "$min_bytes"
+  put "/proc/$init/oom_score_adj" -1000
+
+  # A container that runs systemd orders its own agents (resources.nix in the Dotfiles).
+  systemd=0
+  [ "$(cat "/proc/$init/comm" 2>/dev/null)" = systemd ] && systemd=1
+
+  while read -r pid; do
+    [ "$pid" = "$init" ] && continue
+    exe=$(readlink "/proc/$pid/exe" 2>/dev/null) || continue
+    args=$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null) || continue
+    case $exe in
+      /home/node/.t3/runtime/* | /home/node/.t3/tools/cloudflared/*) adj=-900 ;;
+      *)
+        case $args in
+          *"t3 serve"*) adj=-900 ;;
+          *)
+            [ "$systemd" = 1 ] && continue
+            adj=500
+            ;;
+        esac
+        ;;
+    esac
+    put "/proc/$pid/oom_score_adj" "$adj"
+  done < <(find "$scope" -name cgroup.procs -exec cat {} + 2>/dev/null)
+}
+
+while :; do
+  for app in $APPS; do
+    for c in $(docker ps -q --filter "label=coolify.name=$app"); do
+      guard "$c"
+    done
+  done
+  sleep 10
+done

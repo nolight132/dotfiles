@@ -1,0 +1,13 @@
+[Unit]
+Description=Keep the T3 containers alive and uncapped
+After=docker.service
+Wants=docker.service
+
+[Service]
+ExecStart=/usr/local/sbin/t3-guard
+Restart=always
+RestartSec=5
+OOMScoreAdjust=-1000
+
+[Install]
+WantedBy=multi-user.target

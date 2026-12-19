@@ -1,0 +1,3 @@
+# Kills the process with the highest OOM score once less than 6% of RAM is free (SIGKILL at 3%),
+# whatever swap holds. t3-guard and the T3 containers give agent processes +500, so they go first.
+EARLYOOM_ARGS="-r 3600 -p -m 6,3 -s 100,100 --avoid '^(systemd|tini|dockerd|containerd|containerd-shim|sshd|tailscaled|postgres|t3|t3-guard)$'"

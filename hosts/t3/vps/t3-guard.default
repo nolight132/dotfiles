@@ -1,0 +1,4 @@
+# Coolify apps whose containers t3-guard keeps alive: t3.nolight.dev and t3.sleebu.dev.
+APPS="anprczqbuenbjsssllk0zzps pm5kxz3xwmu9qmogjfqhbywp"
+# Memory of each container that reclaim cannot take.
+MIN=2G

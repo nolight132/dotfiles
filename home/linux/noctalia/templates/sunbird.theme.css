@@ -2,7 +2,7 @@
  * @name Rosépuccin Noctalia
  * @description Translucent palette synced with Noctalia, matching Ghostty, Zed, T3 Code and Equicord.
  * @author nolight
- * @version 1.5.0
+ * @version 1.6.0
  */
 
 :root {
@@ -45,7 +45,28 @@
     --chat-input-background: {{colors.surface_container_high.dark.rgba | set_alpha: 0.55}};
     --channeltextarea-background: {{colors.surface_container_high.dark.rgba | set_alpha: 0.55}};
 
-    --accent-color: {{colors.primary.dark.hex}};
+    /* Sunbird reads --accent-color as the accent and then writes its own shades over these brand tokens,
+       which put #1b6dc7 text on the pale accent. Naming the tokens directly keeps the accent colours exact. */
+    --text-brand: {{colors.primary.dark.hex}};
+    --icon-brand: {{colors.primary.dark.hex}};
+    --text-link: {{colors.primary.dark.hex}};
+    --mention-foreground: {{colors.primary.dark.hex}};
+    --mention-background: {{colors.primary.dark.rgba | set_alpha: 0.24}};
+    --button-filled-brand-background: {{colors.primary.dark.hex}};
+    --button-filled-brand-background-hover: {{colors.primary.dark.rgba | set_alpha: 0.88}};
+    --button-filled-brand-background-active: {{colors.primary.dark.rgba | set_alpha: 0.76}};
+    --control-primary-background-default: {{colors.primary.dark.hex}};
+    --control-primary-background-hover: {{colors.primary.dark.rgba | set_alpha: 0.88}};
+    --control-primary-background-active: {{colors.primary.dark.rgba | set_alpha: 0.76}};
+    --input-border-active: {{colors.primary.dark.hex}};
+    --border-focus: {{colors.primary.dark.hex}};
+
+    /* Messages that mention you take the accent instead of Discord's mustard, and their bar reads icon-feedback-warning. */
+    --message-mentioned-background-default: {{colors.primary.dark.rgba | set_alpha: 0.1}};
+    --message-mentioned-background-hover: {{colors.primary.dark.rgba | set_alpha: 0.14}};
+    --message-highlight-background-default: {{colors.primary.dark.rgba | set_alpha: 0.1}};
+    --message-highlight-background-hover: {{colors.primary.dark.rgba | set_alpha: 0.14}};
+    --icon-feedback-warning: {{colors.primary.dark.hex}};
     --background-brand: {{colors.primary_container.dark.hex}};
     --chat-banner-bg: {{colors.primary_container.dark.hex}};
     --notice-background-info: {{colors.primary_container.dark.hex}};
@@ -153,6 +174,11 @@
 /* The settings sidebar reads background-base-lower, which the main panes need clear. */
 #*-settings-sidebar-landmark {
     background: {{colors.surface_container_lowest.dark.hex}};
+}
+
+/* Profile modals paint background-base-lower, which the main panes need clear, so the page behind showed through them. */
+#profile-modal {
+    background: {{colors.surface.dark.hex}};
 }
 
 /* Niri draws no titlebar, so Discord's own window buttons have nothing to sit in. */

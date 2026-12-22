@@ -36,6 +36,11 @@ let
 
     dontBuild = true;
 
+    # mirror.py runs `ios` to repair a phone that stopped answering.
+    preFixup = ''
+      gappsWrapperArgs+=(--prefix PATH : ${lib.makeBinPath [ pkgs.go-ios ]})
+    '';
+
     installPhase = ''
       runHook preInstall
 
@@ -55,7 +60,8 @@ let
         name = "dev.nolight.IPhoneMirror";
         desktopName = "iPhone Mirror";
         comment = "Show the screen of the iPhone over USB";
-        exec = "iphone-mirror";
+        # Keeps the output in the journal, since the launcher throws it away.
+        exec = "${pkgs.systemd}/bin/systemd-cat -t iphone-mirror iphone-mirror";
         icon = "phone";
         categories = [ "Utility" ];
         keywords = [

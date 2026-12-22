@@ -2,14 +2,19 @@
 """Shows the screen of an iPhone plugged in over USB in a window, view only.
 
 The capture protocol comes from iphone-control. This file adds a USB reader that never lets the
-phone wait and a GTK 4 window that displays the decoded frames straight from GPU memory.
+phone wait, a GTK 4 window that displays the decoded frames straight from GPU memory and a repair for
+a phone that stopped answering.
 """
 
 import ctypes
 import errno
+import json
 import os
 import signal
+import socket
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -37,9 +42,18 @@ window { background: black; }
 label { color: white; font-size: 14pt; }
 """
 
-# A phone that is ready to stream says so within 0.1 s. One that needs a USB reset first stays silent,
-# and the default of 3 s only delays that reset.
+# A phone that is ready to stream says so within 0.1 s and sends a picture 0.2 s later. One that needs a
+# USB reset first stays silent, and the longer defaults only delay the reset and the repair after it.
 screencap.FIRST_MESSAGE_S = 1
+screencap.FIRST_FRAME_S = 4
+screencap.RETRY_S = 5
+screencap.RESTARTS = 1
+
+# The iOS daemon that serves the screen over USB.
+SCREEN_DAEMON = "audiomxd"
+# How long a phone that stayed silent after a repair is left alone. Every attempt resets its USB port, and
+# a long series of resets can take down the hub with everything else on it.
+GIVE_UP_S = 60
 
 
 class Urb(ctypes.Structure):
@@ -74,9 +88,12 @@ class QueuedReads(usbfs.Handle):
     SUBMIT = usbfs._ioc(2, 10, ctypes.sizeof(Urb))
     REAP = usbfs._ioc(1, 12, ctypes.sizeof(ctypes.c_void_p))
     RETRIES = 100
+    # Whether the phone has sent anything since the last handle was opened.
+    answered = False
 
     def __init__(self, node):
         super().__init__(node)
+        QueuedReads.answered = False
         self.libc = ctypes.CDLL(None, use_errno=True)
         self.libc.ioctl.argtypes = [ctypes.c_int, ctypes.c_ulong, ctypes.c_void_p]
         self.urbs = {}
@@ -115,8 +132,65 @@ class QueuedReads(usbfs.Handle):
             raise usbfs.UsbError(-urb.status, os.strerror(-urb.status))
         n = urb.actual_length
         ctypes.memmove(buf, data, n)
+        QueuedReads.answered = True
         self._submit(urb)
         return n
+
+
+def ios(*args, timeout=10):
+    """Run a go-ios command. Returns the JSON objects it printed, or None when it failed."""
+    try:
+        done = subprocess.run(["ios", *args], capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None
+    if done.returncode:
+        return None
+    out = []
+    for line in done.stdout.splitlines():
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            continue
+    return out
+
+
+def locked():
+    """Whether the phone is locked. A phone that cannot be asked counts as unlocked."""
+    return any(
+        isinstance(line, dict) and line.get("PasswordProtected") is True
+        for line in ios("lockdown", "get", timeout=5) or []
+    )
+
+
+def restart_screen_daemon(stop):
+    """Restart the daemon on the phone that serves its screen, and return whether that worked.
+
+    The daemon sometimes lets go of the USB interface for good. The phone then ignores every capture until
+    the daemon starts again, and a USB reset does not help. This needs Developer Mode and a mounted
+    developer image. It also cuts the sound on the phone for a moment.
+    """
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = f"--tunnel-info-port={probe.getsockname()[1]}"
+    with tempfile.TemporaryDirectory(prefix="iphone-mirror-") as pairing:
+        tunnel = subprocess.Popen(
+            ["ios", "tunnel", "start", "--userspace", port, f"--pair-record-path={pairing}"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        try:
+            end = time.monotonic() + 15
+            while not any(ios("tunnel", "ls", port, timeout=3) or []):
+                if time.monotonic() > end or tunnel.poll() is not None or stop.wait(0.3):
+                    return False
+            return ios("kill", f"--process={SCREEN_DAEMON}", port, timeout=20) is not None
+        finally:
+            tunnel.terminate()
+            try:
+                tunnel.wait(5)
+            except subprocess.TimeoutExpired:
+                tunnel.kill()
+                tunnel.wait()
 
 
 class Mirror(Gtk.Application):
@@ -209,6 +283,13 @@ class Mirror(Gtk.Application):
         if ev.data:
             self.src.emit("push-buffer", Gst.Buffer.new_wrapped(ev.data))
 
+    def wait_for_replug(self, seconds):
+        """Wait this long, or less when the phone is unplugged or the window closes."""
+        end = time.monotonic() + seconds
+        while usbfs.apple_devices() and time.monotonic() < end:
+            if self.stop.wait(1):
+                return
+
     def capture(self):
         """Mirror the phone until the window closes, waiting for it whenever it is unplugged.
 
@@ -218,23 +299,44 @@ class Mirror(Gtk.Application):
         def log(line):
             print(line, file=sys.stderr, flush=True)
 
+        repaired = False
+
+        def ready():
+            nonlocal repaired
+            repaired = False
+            self.status("")
+
         while not self.stop.is_set():
-            if usbfs.apple_devices():
+            if not usbfs.apple_devices():
+                repaired = False
+                self.status("Plug in the iPhone and unlock it")
+            elif locked():
+                self.status("Unlock the iPhone")
+            else:
                 code = screencap.run(
                     None,
                     self,
                     self.stop,
                     log,
                     audio=False,
-                    ready=lambda: self.status(""),
+                    ready=ready,
                     opener=QueuedReads,
                 )
                 if code == 1:
                     self.status("Could not start the capture, trying again")
                 elif code == 3:
                     self.status("The iPhone does not offer its screen over USB")
-            else:
-                self.status("Plug in the iPhone and unlock it")
+                elif code == 4 and not QueuedReads.answered:
+                    if not repaired:
+                        log(f"the iPhone does not answer, restarting {SCREEN_DAEMON} on it")
+                        self.status("The iPhone does not answer, repairing it")
+                        repaired = restart_screen_daemon(self.stop)
+                        log("restarted" if repaired else "the restart failed")
+                    else:
+                        repaired = False
+                    if not repaired:
+                        self.status("The iPhone does not answer. Restart it if this stays.")
+                        self.wait_for_replug(GIVE_UP_S)
             self.stop.wait(1)
 
 

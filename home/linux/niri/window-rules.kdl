@@ -86,7 +86,7 @@ window-rule {
 
 // floating windows
 window-rule {
-	match app-id=r#"^(org\.kde\.dolphin|org\.gnome\.Nautilus|com\.github\.rafostar\.Clapper|org\.gnome\.NautilusPreviewer)$"#
+	match app-id=r#"^(org\.kde\.dolphin|org\.gnome\.Nautilus|com\.github\.rafostar\.Clapper|org\.gnome\.NautilusPreviewer|dev\.nolight\.IPhoneMirror)$"#
 
 	open-floating true
 }

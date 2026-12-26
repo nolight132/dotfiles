@@ -1,4 +1,9 @@
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   imports = [ inputs.mf-cli.nixosModules.default ];
@@ -30,6 +35,10 @@
     alsa.support32Bit = true;
     pulse.enable = true;
   };
+
+  systemd.user.services = lib.genAttrs [ "pipewire" "pipewire-pulse" "wireplumber" ] (_: {
+    restartIfChanged = false;
+  });
 
   services.pipewire.extraConfig.pipewire."92-low-latency" = {
     "context.properties" = {

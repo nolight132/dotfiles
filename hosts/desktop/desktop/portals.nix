@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   xdg.portal = {
@@ -14,4 +14,11 @@
       "gtk"
     ];
   };
+
+  systemd.user.services =
+    lib.genAttrs [ "xdg-desktop-portal" "xdg-desktop-portal-gnome" "xdg-desktop-portal-gtk" ]
+      (_: {
+        restartIfChanged = false;
+        enableDefaultPath = false;
+      });
 }

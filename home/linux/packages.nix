@@ -2,6 +2,10 @@
 
 let
   system = pkgs.stdenv.hostPlatform.system;
+
+  # The Python project is called proton-vpn-gtk-app, so nixpkgs' metadata check rejects the name.
+  # TODO: drop this override once https://github.com/NixOS/nixpkgs/pull/607213 reaches flake.lock.
+  proton-vpn = pkgs.proton-vpn.overrideAttrs { dontCheckPythonMetadata = true; };
 in
 {
   home.packages = with pkgs; [

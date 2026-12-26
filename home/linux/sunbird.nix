@@ -6,18 +6,18 @@
 }:
 
 let
-  phoenixVersion = "2.0.101321";
-  sunbirdVersion = "0.8.4";
+  phoenixVersion = "2.0.101652";
+  sunbirdVersion = "0.8.8";
   pluginsVersion = "0.5.1";
 
   phoenixDistro = pkgs.fetchurl {
     url = "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/${phoenixVersion}/full.distro";
-    hash = "sha256-UMvHljG9H0JvAbd1MzwMLVeapOVlwifYu7X+OMYShXc=";
+    hash = "sha256-UXd5pUiBUTFOCiiwI3ZQm+iWwF7L/iNf0GJpO/kaZN0=";
   };
 
   sunbirdSite = pkgs.fetchurl {
     url = "https://github.com/sunbird-tools/sunbird/releases/download/v${sunbirdVersion}/site.tar.gz";
-    hash = "sha256-MN6t8Nd8hZN2SdoVxlOTET18wyrqcxzPReAawQYGoSo=";
+    hash = "sha256-UqWQeIQoPkOjdlwfL2Al77Vtm3LV16zEg7lbbLHVzZU=";
   };
 
   # Sunbird stopped bundling fakenitro and ships it from its separate plugins repository.

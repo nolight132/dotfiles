@@ -112,6 +112,15 @@ window-rule {
 	default-window-height { fixed 620; }
 }
 
+// android phone window of waydroid-phone, which sets its own size
+window-rule {
+	match app-id=r#"^\.?scrcpy(-wrapped)?$"#
+
+	open-floating true
+	default-column-width {}
+	default-window-height {}
+}
+
 // telegram
 window-rule {
 	match app-id=r#"^org\.telegram\.desktop$"#

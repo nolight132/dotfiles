@@ -79,6 +79,9 @@
     "C": {
       "show_edit_predictions": true
     },
+    "Swift": {
+      "language_servers": ["!sourcekit-lsp", "..."],
+    },
     "Java": {
       "format_on_save": "off",
     },

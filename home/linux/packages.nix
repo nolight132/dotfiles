@@ -64,12 +64,10 @@ in
     osu-lazer-bin
     prismlauncher
     openjdk25
-    vcmi
     vinegar
 
     # Art
     krita
-    aseprite
     blender
 
     # Misc

@@ -75,7 +75,6 @@ in
     blender
 
     # Misc
-    obs-studio
     qbittorrent
     proton-vpn
     mangohud

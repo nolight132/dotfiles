@@ -11,14 +11,23 @@ lasting tools belong in `packages.nix`.
 
 ## Changes
 
-Push to `master` and redeploy:
+Push to `master`, pull in `~/Dotfiles` in the container and run `nrs`. It switches in place without
+restarting `t3.service`, and the generation survives a container restart.
+
+A redeploy builds the whole image from nothing, which takes 10 minutes or more, and replaces that
+generation with a fresh build of `master`. Only changes to the `Dockerfile` or the Coolify settings
+need it:
 `ssh vps '~/bin/coolify-api POST "/api/v1/deploy?uuid=anprczqbuenbjsssllk0zzps"'`. A redeploy
 restarts every T3 thread, so check first that none is running.
 
-`nrs` in the container switches in place without restarting `t3.service`. A container restart
-keeps that generation, a redeploy drops it.
+## T3 version
 
-The T3 version follows `T3_CHANNEL` in Coolify.
+`t3-update` in the container installs the newest nightly and restarts `t3.service`, without a
+redeploy. `t3-update latest` or `t3-update 0.1.18` picks another release. It interrupts the running
+threads too.
+
+The version is kept in `~/.config/t3/channel` on the home volume, so container restarts and
+redeploys keep it. `T3_CHANNEL` in Coolify counts only while that file is missing.
 
 ## Coolify
 

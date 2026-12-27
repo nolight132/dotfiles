@@ -16,10 +16,14 @@ let
     "/run/current-system/sw/bin"
   ];
 
+  # On the home volume, so the version outlives restarts and redeploys. Overrides T3_CHANNEL.
+  channelFile = "${home}/.config/t3/channel";
+
   # Keeps the installed version when the registry is unreachable.
   install = pkgs.writeShellScript "t3-install" ''
     set -u
-    want=$(npm view "t3@''${T3_CHANNEL:-latest}" version 2>/dev/null || true)
+    channel=$(cat ${channelFile} 2>/dev/null || true)
+    want=$(npm view "t3@''${channel:-''${T3_CHANNEL:-latest}}" version 2>/dev/null || true)
     have=$(t3 --version 2>/dev/null | sed 's/^t3 v//' || true)
     if [ -n "$want" ] && [ "$want" != "$have" ]; then
       npm install -g "t3@$want" || [ -n "$have" ]
@@ -29,8 +33,25 @@ let
     fi
     [ -x ${home}/.local/bin/claude ] || npm install -g @anthropic-ai/claude-code || true
   '';
+
+  # Pins a version, or the current release of a dist-tag (nightly by default), and restarts T3.
+  # The restart interrupts every running thread.
+  update = pkgs.writeShellScriptBin "t3-update" ''
+    set -euo pipefail
+    version=$(npm view "t3@''${1:-nightly}" version)
+    if [ -z "$version" ]; then
+      echo "t3-update: no such version: ''${1:-nightly}" >&2
+      exit 1
+    fi
+    mkdir -p "$(dirname ${channelFile})"
+    echo "$version" > ${channelFile}
+    echo "restarting T3 on $version"
+    sudo systemctl restart --no-block t3.service
+  '';
 in
 {
+  environment.systemPackages = [ update ];
+
   systemd.services.t3 = {
     description = "T3 Code server";
     wantedBy = [ "multi-user.target" ];

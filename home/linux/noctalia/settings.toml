@@ -50,7 +50,7 @@ magnification = false
 main_axis_padding = 12
 margin_edge = 3
 pinned = [
-    "zelium-dev",
+    "zelium",
     "dev.zed.Zed",
     "sunbird",
     "sonora",

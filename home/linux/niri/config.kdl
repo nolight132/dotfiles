@@ -1,7 +1,7 @@
 // startup
 spawn-at-startup "noctalia"
 spawn-at-startup "playerctld" "daemon"
-spawn-sh-at-startup "$HOME/.local/state/zelium-dev-nix/bin/zelium-dev"
+spawn-sh-at-startup "$HOME/.local/state/zelium-nix/bin/zelium"
 spawn-at-startup "obs" "--startreplaybuffer"
 spawn-at-startup "protonvpn-app"
 prefer-no-csd

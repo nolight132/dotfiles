@@ -72,6 +72,8 @@
   systemd.services.console-getty.enable = false;
   services.logrotate.enable = false;
 
+  documentation.doc.enable = false;
+
   # The default caps units at 15% of the container's 8192 pids.
   systemd.settings.Manager.DefaultTasksMax = "infinity";
 

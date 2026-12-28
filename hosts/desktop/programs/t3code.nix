@@ -14,6 +14,9 @@ let
   # Chromium counts the Mod key as keyboard input, so every press would ring the focused workspace region.
   hideWorkspaceRing = "<style>[data-workspace-area]:focus-visible{outline:none!important}</style>";
 
+  # A backdrop filter paints the translucent window background a second time, which darkens the strip under the composer.
+  clearContextStrip = "<style>[data-slot=composer-context-strip]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>";
+
   contents =
     pkgs.runCommand "${upstream.name}-transparent-extracted" { nativeBuildInputs = [ pkgs.asar ]; }
       ''
@@ -28,7 +31,7 @@ let
           --replace-fail 'minHeight: MIN_MAIN_WINDOW_SIZE.height,' 'minHeight: MIN_MAIN_WINDOW_SIZE.height, transparent: true,'
 
         substituteInPlace $out/resources/app/apps/server/dist/client/index.html \
-          --replace-fail '</head>' '${rootBackground}${hideWorkspaceRing}</head>'
+          --replace-fail '</head>' '${rootBackground}${hideWorkspaceRing}${clearContextStrip}</head>'
       '';
 
   t3code = pkgs.appimageTools.wrapAppImage {

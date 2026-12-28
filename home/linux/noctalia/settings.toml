@@ -49,15 +49,7 @@ inactive_scale = 1.0
 magnification = false
 main_axis_padding = 12
 margin_edge = 3
-pinned = [
-    "zelium",
-    "dev.zed.Zed",
-    "sunbird",
-    "sonora",
-    "org.telegram.desktop",
-    "com.mitchellh.ghostty",
-    "t3code-nightly"
-]
+pinned = [ "zelium", "dev.zed.Zed", "sunbird", "sonora", "org.telegram.desktop", "com.mitchellh.ghostty", "t3code-nightly" ]
 radius = 73
 reserve_space = false
 shadow = false
@@ -243,23 +235,23 @@ wallpaper_scheme = "m3-content"
     community_ids = [ "vicinae", "papirus-icons" ]
 
 [wallpaper]
-directory = "/home/nolight/Pictures/Wallpapers/Fractal Maze"
+directory = "/home/nolight/Pictures/Wallpapers"
 transition = [ "fade" ]
 
     [wallpaper.default]
-    path = "/home/nolight/Pictures/Wallpapers/Fractal Maze/45.jpg"
+    path = "/home/nolight/Pictures/Wallpapers/Grain/8.jpg"
 
     [wallpaper.last]
-    path = "/home/nolight/Pictures/Wallpapers/Fractal Maze/45.jpg"
+    path = "/home/nolight/Pictures/Wallpapers/Grain/8.jpg"
 
     [wallpaper.monitors.DP-1]
-    path = "/home/nolight/Pictures/Wallpapers/Fractal Maze/45.jpg"
+    path = "/home/nolight/Pictures/Wallpapers/Grain/8.jpg"
 
     [wallpaper.monitors.DP-2]
     path = "/home/nolight/Pictures/Wallpapers/Fractal Maze/09.jpg"
 
     [wallpaper.monitors.DP-3]
-    path = "/home/nolight/Pictures/Wallpapers/Fractal Maze/45.jpg"
+    path = "/home/nolight/Pictures/Wallpapers/Grain/8.jpg"
 
     [[wallpaper.favorite]]
     palette_source = "wallpaper"

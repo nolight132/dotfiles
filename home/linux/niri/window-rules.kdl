@@ -36,10 +36,9 @@ layer-rule {
 }
 
 layer-rule {
-	match namespace=r#"^vicinae$"#
+	match namespace=r#"^vicinae-zone$"#
 
 	background-effect {
-		blur true
 		xray false
 	}
 }

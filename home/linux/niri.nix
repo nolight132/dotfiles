@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   pkgs,
   osConfig,
@@ -7,13 +6,9 @@
 }:
 
 let
-  mutableKdl = "screencast-privacy.kdl";
   kdlFiles = builtins.attrNames (
-    lib.filterAttrs (n: t: t == "regular" && lib.hasSuffix ".kdl" n && n != mutableKdl) (
-      builtins.readDir ./niri
-    )
+    lib.filterAttrs (n: t: t == "regular" && lib.hasSuffix ".kdl" n) (builtins.readDir ./niri)
   );
-  ruleFile = "${config.xdg.configHome}/niri/${mutableKdl}";
 
   # A double tick built from the Yaru volume click, with the second tick pitched down. It is
   # resampled to 48 kHz because a 44.1 kHz stream makes PipeWire switch the device rate, which
@@ -58,10 +53,6 @@ in
       ) kdlFiles
     ))
     // {
-      "niri/scripts/toggle-telegram-screencast.sh" = {
-        source = ./niri/scripts/toggle-telegram-screencast.sh;
-        executable = true;
-      };
       "niri/scripts/summon-telegram.sh" = {
         source = ./niri/scripts/summon-telegram.sh;
         executable = true;
@@ -71,16 +62,6 @@ in
         executable = true;
       };
     };
-
-  # runtime mutable
-  home.activation.niriScreencastPrivacy = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    if [ -L "${ruleFile}" ]; then
-      run rm -f "${ruleFile}"
-    fi
-    if [ ! -e "${ruleFile}" ]; then
-      run install -Dm644 ${./niri + "/${mutableKdl}"} "${ruleFile}"
-    fi
-  '';
 
   systemd.user.services.niri-screenshot-sound = {
     Unit = {

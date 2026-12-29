@@ -57,33 +57,6 @@
     };
   };
 
-  # The MiniFuse 1 in pro-audio mode delivers its single mic input on both AUX0 and AUX1, and
-  # PipeWire has been seen to slip AUX1 a whole quantum behind AUX0, which smears the mic in stereo.
-  # This mono source reads AUX0 alone so EasyEffects gets one copy of the mic and nothing can drift.
-  services.pipewire.extraConfig.pipewire."93-minifuse-mic" = {
-    "context.modules" = [
-      {
-        name = "libpipewire-module-loopback";
-        args = {
-          "node.description" = "MiniFuse Mic";
-          "capture.props" = {
-            "node.name" = "minifuse_mic_capture";
-            "target.object" = "alsa_input.usb-ARTURIA_MiniFuse_1_8831400608240498-00.pro-input-0";
-            "audio.position" = [ "AUX0" ];
-            "stream.dont-remix" = true;
-            # EasyEffects reroutes every recording stream into its own source unless it cannot move it.
-            "node.dont-move" = true;
-          };
-          "playback.props" = {
-            "node.name" = "minifuse_mic";
-            "media.class" = "Audio/Source";
-            "audio.position" = [ "MONO" ];
-          };
-        };
-      }
-    ];
-  };
-
   services.pipewire.wireplumber.extraConfig."51-disable-brio-audio" = {
     "monitor.alsa.rules" = [
       {

@@ -78,6 +78,10 @@ let
       # Without this Waydroid freezes the container once its own screen times out.
       waydroid prop set persist.waydroid.suspend false
 
+      # Waydroid opens a window of its own for the app named here, and keeps doing so after
+      # `waydroid app launch` has set it once.
+      waydroid prop set waydroid.active_apps none
+
       device=$(waydroid status | awk '/IP address/ { print $3 }'):5555
       for _ in {1..20}; do
         adb connect "$device" >/dev/null || true
@@ -113,7 +117,15 @@ in
     enable = true;
 
     # The kernel has no legacy iptables tables, which the default package needs for its network.
-    package = pkgs.waydroid-nftables;
+    # Waydroid writes a launcher entry for every Android app, and each of those opens the app in a
+    # window of its own. The patch hides them all, since apps are opened inside the phone.
+    package = pkgs.waydroid-nftables.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        substituteInPlace tools/services/user_manager.py \
+          --replace-fail 'if packageName in system_apps and not glib_key_file_has_value' \
+            'if not glib_key_file_has_value'
+      '';
+    });
   };
 
   environment.systemPackages = [
